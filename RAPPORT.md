@@ -1,6 +1,6 @@
 # Rapport · Projet TP dirigé LocaPro
 
-**Étudiant :** <login>
+**Étudiant :** mattlsl
 
 Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la limite constatée, et pourquoi passer à la base suivante. Deux ou trois phrases suffisent ; c'est le raisonnement qui est évalué.
 
@@ -8,7 +8,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 
 | Étape | Base | Mesure obtenue | Limite constatée | Pourquoi passer à la suivante |
 | --- | --- | --- | --- | --- |
-| 1 | PostgreSQL | | | |
+| 1 | PostgreSQL | 10 locations confirmées pour 10 unités ; 82.1 % de cases vides sur 18 colonnes ; 3 jointures pour 3 critères (3.425 ms en EAV contre 2.367 ms) | Le problème n'est pas la vitesse mais le rangement : la table large est presque vide, et en EAV chaque critère ajoute une jointure | MongoDB : chaque équipement est un document avec seulement ses propres attributs |
 | 2 | MongoDB | | | |
 | 3 | Redis | | | |
 | 4 | Cassandra | | | |
@@ -16,7 +16,13 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
 
-**Conditions de mesure** (machine, mémoire donnée à Docker, nombre de clients simultanés, autres programmes ouverts) :
+**Conditions de mesure** (machine, mémoire donnée à Docker, nombre de clients simultanés, autres programmes ouverts) : PC Windows avec WSL Ubuntu, 7,6 Go pour Docker, 50 clients simultanés, navigateur ouvert.
+
+## Expériences
+
+### Étape 1 · recherche EAV avec 1 à 4 critères
+Temps médians : 3.319 ms (1 critère), 2.329 ms (2), 3.198 ms (3) et 1.454 ms (4), pour 1019, 720, 527 et 120 résultats.
+Le temps n'augmente pas régulièrement avec le nombre de critères. Chaque critère ajoute une jointure, mais il filtre aussi : il reste moins de lignes à traiter et à renvoyer. La hausse au 3e critère vient sans doute de la conversion `valeur::int`, car en EAV toutes les valeurs sont stockées en texte. La limite de l'EAV est donc surtout une requête de plus en plus longue à écrire.
 
 ## Questions de l'étape 4
 
