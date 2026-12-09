@@ -14,5 +14,24 @@
     "expérience : résultats avec 2 critère(s)": 720,
     "expérience : résultats avec 3 critère(s)": 527,
     "expérience : résultats avec 4 critère(s)": 120
+  },
+  "etape 2": {
+    "location naïve : locations confirmées pour 10 unités": 35,
+    "location atomique : locations confirmées pour 10 unités": 10,
+    "lecture d'une fiche, 1 client, p95 (ms)": 0.526,
+    "lecture d'une fiche, 16 clients, p95 (ms)": 2.393,
+    "lecture d'une fiche, 16 clients, débit (par s)": 11410,
+    "expérience : 1 client(s), p95 (ms)": 0.977,
+    "expérience : 1 client(s), débit (par s)": 2120,
+    "expérience : 2 client(s), p95 (ms)": 0.682,
+    "expérience : 2 client(s), débit (par s)": 4177,
+    "expérience : 4 client(s), p95 (ms)": 0.984,
+    "expérience : 4 client(s), débit (par s)": 6143,
+    "expérience : 8 client(s), p95 (ms)": 1.496,
+    "expérience : 8 client(s), débit (par s)": 8179,
+    "expérience : 16 client(s), p95 (ms)": 2.919,
+    "expérience : 16 client(s), débit (par s)": 9480,
+    "expérience : 32 client(s), p95 (ms)": 5.319,
+    "expérience : 32 client(s), débit (par s)": 10739
   }
 }

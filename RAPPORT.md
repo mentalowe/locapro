@@ -9,7 +9,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | Étape | Base | Mesure obtenue | Limite constatée | Pourquoi passer à la suivante |
 | --- | --- | --- | --- | --- |
 | 1 | PostgreSQL | 10 locations confirmées pour 10 unités ; 82.1 % de cases vides sur 18 colonnes ; 3 jointures pour 3 critères (3.425 ms en EAV contre 2.367 ms) | Le problème n'est pas la vitesse mais le rangement : la table large est presque vide, et en EAV chaque critère ajoute une jointure | MongoDB : chaque équipement est un document avec seulement ses propres attributs |
-| 2 | MongoDB | | | |
+| 2 | MongoDB | location naïve : 35 locations pour 10 unités, atomique : 10 ; p95 d'une fiche de 0.526 ms (1 client) à 2.393 ms (16 clients), 11410 lectures par seconde | La latence monte avec la charge : les mêmes fiches sont relues sans cesse alors qu'elles ne changent pas | Redis : il garde les fiches en mémoire, répond plus vite et efface seul les paniers grâce à l'expiration |
 | 3 | Redis | | | |
 | 4 | Cassandra | | | |
 | 5 | Neo4j | | | |
@@ -23,6 +23,11 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 ### Étape 1 · recherche EAV avec 1 à 4 critères
 Temps médians : 3.319 ms (1 critère), 2.329 ms (2), 3.198 ms (3) et 1.454 ms (4), pour 1019, 720, 527 et 120 résultats.
 Le temps n'augmente pas régulièrement avec le nombre de critères. Chaque critère ajoute une jointure, mais il filtre aussi : il reste moins de lignes à traiter et à renvoyer. La hausse au 3e critère vient sans doute de la conversion `valeur::int`, car en EAV toutes les valeurs sont stockées en texte. La limite de l'EAV est donc surtout une requête de plus en plus longue à écrire.
+
+### Étape 2 · charge de 1 à 32 clients
+p95 : 0.977 ms (1 client), 0.682 (2), 0.984 (4), 1.496 (8), 2.919 (16), 5.319 (32).
+Débit par seconde : 2120, 4177, 6143, 8179, 9480, 10739.
+Le p95 reste proche de 1 ms jusqu'à 4 clients, puis dépasse le double de sa valeur à 1 client à partir de 16 clients. En même temps le débit n'augmente presque plus : de 16 à 32 clients il gagne peu, alors que le p95 passe de 2.919 à 5.319 ms. La machine sature, sans doute le processeur, partagé entre MongoDB et les clients : les requêtes attendent leur tour.
 
 ## Questions de l'étape 4
 
