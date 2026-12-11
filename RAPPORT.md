@@ -10,7 +10,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | --- | --- | --- | --- | --- |
 | 1 | PostgreSQL | 10 locations confirmées pour 10 unités ; 82.1 % de cases vides sur 18 colonnes ; 3 jointures pour 3 critères (3.425 ms en EAV contre 2.367 ms) | Le problème n'est pas la vitesse mais le rangement : la table large est presque vide, et en EAV chaque critère ajoute une jointure | MongoDB : chaque équipement est un document avec seulement ses propres attributs |
 | 2 | MongoDB | location naïve : 35 locations pour 10 unités, atomique : 10 ; p95 d'une fiche de 0.526 ms (1 client) à 2.393 ms (16 clients), 11410 lectures par seconde | La latence monte avec la charge : les mêmes fiches sont relues sans cesse alors qu'elles ne changent pas | Redis : il garde les fiches en mémoire, répond plus vite et efface seul les paniers grâce à l'expiration |
-| 3 | Redis | | | |
+| 3 | Redis | fiche à 16 clients : p95 de 2.788 ms (MongoDB) contre 1.514 ms (cache), débit de 9859 contre 19110 par seconde ; tarif périmé 10.0 s ; 38 octets par événement, soit 413 Go par an | Tout doit tenir en mémoire sur une machine, et le cache peut afficher un tarif périmé | Cassandra : elle écrit sur disque et répartit l'historique sur plusieurs machines, avec des copies |
 | 4 | Cassandra | | | |
 | 5 | Neo4j | | | |
 | 6 | pgvector | | | |
@@ -28,6 +28,10 @@ Le temps n'augmente pas régulièrement avec le nombre de critères. Chaque crit
 p95 : 0.977 ms (1 client), 0.682 (2), 0.984 (4), 1.496 (8), 2.919 (16), 5.319 (32).
 Débit par seconde : 2120, 4177, 6143, 8179, 9480, 10739.
 Le p95 reste proche de 1 ms jusqu'à 4 clients, puis dépasse le double de sa valeur à 1 client à partir de 16 clients. En même temps le débit n'augmente presque plus : de 16 à 32 clients il gagne peu, alors que le p95 passe de 2.919 à 5.319 ms. La machine sature, sans doute le processeur, partagé entre MongoDB et les clients : les requêtes attendent leur tour.
+
+### Étape 3 · durée du cache et tarif périmé
+Tarif périmé : 2.0 s (cache de 2 s), 5.0 s (5 s), 10.0 s (10 s) et 29.6 s (30 s).
+Le tarif reste périmé à peu près aussi longtemps que la durée du cache. Je choisirais 10 secondes pour les tarifs de LocaPro. Le compromis : un cache court donne un tarif plus juste, mais il expire plus souvent, donc il y a plus de lectures dans MongoDB ; un cache long soulage MongoDB mais affiche l'ancien prix plus longtemps.
 
 ## Questions de l'étape 4
 
