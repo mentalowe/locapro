@@ -133,5 +133,22 @@
       17178,
       13901
     ]
+  },
+  "etape 7": {
+    "location directe sur quatre bases, 2 articles (ms)": 51.765,
+    "location directe, panne du graphe : locations vues en erreur (sur 20)": 7,
+    "location directe, panne du graphe : incohérences restantes": 24,
+    "location fiable, panne du graphe : locations vues en erreur (sur 20)": 0,
+    "location fiable : événements en attente à la fin de la panne": 7,
+    "location fiable : incohérences avant rattrapage": 36,
+    "location fiable : incohérences après rattrapage": 0,
+    "rattrapage des événements en attente (ms)": 303.3,
+    "location fiable sur quatre bases, 2 articles (ms)": 48.28,
+    "expérience : panne de 3 locations, en attente": 3,
+    "expérience : panne de 3 locations, rattrapage (ms)": 80.6,
+    "expérience : panne de 7 locations, en attente": 7,
+    "expérience : panne de 7 locations, rattrapage (ms)": 129.9,
+    "expérience : panne de 15 locations, en attente": 15,
+    "expérience : panne de 15 locations, rattrapage (ms)": 261.8
   }
 }
