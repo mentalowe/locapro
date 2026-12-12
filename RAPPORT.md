@@ -13,7 +13,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 3 | Redis | fiche à 16 clients : p95 de 2.788 ms (MongoDB) contre 1.514 ms (cache), débit de 9859 contre 19110 par seconde ; tarif périmé 10.0 s ; 38 octets par événement, soit 413 Go par an | Tout doit tenir en mémoire sur une machine, et le cache peut afficher un tarif périmé | Cassandra : elle écrit sur disque et répartit l'historique sur plusieurs machines, avec des copies |
 | 4 | Cassandra | 2793 écritures par seconde ; 20 dernières pages en 2.804 ms ; requête hors clé 87.185 ms avec ALLOW FILTERING ; avec un nœud arrêté, ONE et QUORUM répondent, ALL échoue | Une table ne sert qu'une requête et il n'y a pas de jointure | Neo4j : il suit directement les liens entre clients et équipements |
 | 5 | Neo4j | recommandation à 2 sauts : 5.512 ms en Cypher contre 54.804 ms en SQL ; à 3 sauts : 31.497 ms contre 1546.669 ms ; 337 équipements pour la terrasse introuvables par le nom | Le graphe ne trouve que ce qui est relié ou nommé, pas le sens d'une demande | pgvector : chercher par le sens, même sans mot commun |
-| 6 | pgvector | | | |
+| 6 | pgvector | rappel@10 de 0.838 avec ef_search = 320 ; MRR sur les intentions : mots 0.62, sens 0.64, fusion 0.88 ; MRR sur les références : mots 1.0, sens 0.0 | Le sens rate les références exactes et l'index est approché | Assemblage : aucune base ne fait tout, il faut les faire travailler ensemble |
 | 7 | Assemblage | | | |
 
 **Conditions de mesure** (machine, mémoire donnée à Docker, nombre de clients simultanés, autres programmes ouverts) : PC Windows avec WSL Ubuntu, 7,6 Go pour Docker, 50 clients simultanés, navigateur ouvert.
@@ -40,6 +40,13 @@ La requête est environ 40 fois plus rapide, car elle lit une seule partition au
 ### Étape 5 · équipement très loué et peu loué
 Très loué (27 clients) : 6.244 ms en Cypher contre 48.263 ms en SQL. Peu loué (1 client) : 2.737 ms contre 52.483 ms.
 L'écart dépend de la popularité. Le temps en Cypher augmente avec le nombre de clients, car Neo4j part de l'équipement et ne suit que ses liens. Le temps en SQL change peu, sans doute parce que PostgreSQL parcourt une grande partie des locations quel que soit l'équipement. L'avantage du graphe est donc le plus grand pour un équipement peu loué.
+
+### Étape 6 · trois requêtes par mots, par le sens et par fusion
+« tondeuse à gazon » : les mots ne trouvent rien ; le sens et la fusion proposent des visseuses, donc hors sujet.
+« couper des branches en hauteur » : les mots ne trouvent rien ; le sens et la fusion proposent des tronçonneuses, ce qui répond au besoin.
+« LN-987 » (référence exacte) : les mots trouvent la monobrosse LN-987 ; le sens propose des enceintes de sonorisation ; la fusion garde la bonne fiche en premier.
+Le sens aide quand la demande n'a pas les mots des fiches, mais il répond toujours quelque chose, même faux. La fusion garde la référence exacte, mais ajoute aussi les résultats hors sujet du sens.
+
 
 ## Questions de l'étape 4
 
