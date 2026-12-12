@@ -12,7 +12,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 2 | MongoDB | location naïve : 35 locations pour 10 unités, atomique : 10 ; p95 d'une fiche de 0.526 ms (1 client) à 2.393 ms (16 clients), 11410 lectures par seconde | La latence monte avec la charge : les mêmes fiches sont relues sans cesse alors qu'elles ne changent pas | Redis : il garde les fiches en mémoire, répond plus vite et efface seul les paniers grâce à l'expiration |
 | 3 | Redis | fiche à 16 clients : p95 de 2.788 ms (MongoDB) contre 1.514 ms (cache), débit de 9859 contre 19110 par seconde ; tarif périmé 10.0 s ; 38 octets par événement, soit 413 Go par an | Tout doit tenir en mémoire sur une machine, et le cache peut afficher un tarif périmé | Cassandra : elle écrit sur disque et répartit l'historique sur plusieurs machines, avec des copies |
 | 4 | Cassandra | 2793 écritures par seconde ; 20 dernières pages en 2.804 ms ; requête hors clé 87.185 ms avec ALLOW FILTERING ; avec un nœud arrêté, ONE et QUORUM répondent, ALL échoue | Une table ne sert qu'une requête et il n'y a pas de jointure | Neo4j : il suit directement les liens entre clients et équipements |
-| 5 | Neo4j | | | |
+| 5 | Neo4j | recommandation à 2 sauts : 5.512 ms en Cypher contre 54.804 ms en SQL ; à 3 sauts : 31.497 ms contre 1546.669 ms ; 337 équipements pour la terrasse introuvables par le nom | Le graphe ne trouve que ce qui est relié ou nommé, pas le sens d'une demande | pgvector : chercher par le sens, même sans mot commun |
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
 
@@ -37,12 +37,17 @@ Le tarif reste périmé à peu près aussi longtemps que la durée du cache. Je 
 Avec ALLOW FILTERING : 87.185 ms. Avec la table consultations_par_equipement : 2.162 ms. Débit d'écriture dans la seconde table : 3051 événements par seconde.
 La requête est environ 40 fois plus rapide, car elle lit une seule partition au lieu de toute la table. Le prix : chaque consultation est écrite deux fois (une par table), donc plus d'espace disque et plus d'écritures, et l'application doit garder les deux tables cohérentes.
 
+### Étape 5 · équipement très loué et peu loué
+Très loué (27 clients) : 6.244 ms en Cypher contre 48.263 ms en SQL. Peu loué (1 client) : 2.737 ms contre 52.483 ms.
+L'écart dépend de la popularité. Le temps en Cypher augmente avec le nombre de clients, car Neo4j part de l'équipement et ne suit que ses liens. Le temps en SQL change peu, sans doute parce que PostgreSQL parcourt une grande partie des locations quel que soit l'équipement. L'avantage du graphe est donc le plus grand pour un équipement peu loué.
+
 ## Questions de l'étape 4
 
 - Avec N = 3, quels couples (R, W) garantissent de relire la dernière écriture ?
   Ceux où R + W > 3, par exemple (2, 2) soit QUORUM et QUORUM, (1, 3) soit ONE et ALL, ou (3, 1) soit ALL et ONE.
 - Pourquoi QUORUM survit-il à la panne d'un nœud, et pas ALL ?
   QUORUM attend 2 copies sur 3 : il en reste 2 quand un nœud tombe. ALL attend les 3, il en manque une.
+
 
 ## Questions de l'étape 7
 

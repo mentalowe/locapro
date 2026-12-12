@@ -59,5 +59,19 @@
     "lecture ALL, 2 nœuds en service": "ÉCHEC (NoHostAvailable)",
     "expérience : débit d'écriture de la 2e table (par s)": 3051,
     "expérience : qui a consulté le 7, 2e table (ms)": 2.162
+  },
+  "etape 5": {
+    "2 sauts, Cypher (ms)": 5.512,
+    "2 sauts, SQL (ms)": 54.804,
+    "3 sauts, Cypher (ms)": 31.497,
+    "3 sauts, SQL (ms)": 1546.669,
+    "« ponceuse pour la terrasse » : équipements pour la terrasse parmi 50 trouvés par le nom": 21,
+    "équipements pour la terrasse introuvables par le nom": 337,
+    "expérience : très loué, clients": 27,
+    "expérience : très loué, Cypher (ms)": 6.244,
+    "expérience : très loué, SQL (ms)": 48.263,
+    "expérience : peu loué, clients": 1,
+    "expérience : peu loué, Cypher (ms)": 2.737,
+    "expérience : peu loué, SQL (ms)": 52.483
   }
 }
